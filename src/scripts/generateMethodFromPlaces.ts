@@ -3,8 +3,8 @@ import { placeDataRaw } from "./placeInputRaw.js";
 type PlaceDataArray = number[][];
 type MethodArray = Number[][];
 
-function parsePlaceData(placeDataRaw: string, lineEnd: string): PlaceDataArray {
-  const placeDataForward = placeDataRaw
+function parsePlaceData(placeDataRaw: string[]): PlaceDataArray {
+  const placeDataForward = placeDataRaw[0]
     .split(" ")
     .map((entry) =>
       entry != "x" ? entry.split("").map((place) => parseInt(place)) : [],
@@ -12,7 +12,7 @@ function parsePlaceData(placeDataRaw: string, lineEnd: string): PlaceDataArray {
   const placeDataBackward = placeDataForward.map((entry, i) =>
     i + 1 !== placeDataForward.length
       ? placeDataForward[placeDataForward.length - (i + 2)]
-      : lineEnd.split("").map((place) => parseInt(place)),
+      : placeDataRaw[1].split("").map((place) => parseInt(place)),
   );
   return [...placeDataForward, ...placeDataBackward];
 }
@@ -68,7 +68,7 @@ function generateMethodFromPlaces(
   }
 }
 
-const parsed = parsePlaceData(placeDataRaw, "14");
+const parsed = parsePlaceData(placeDataRaw);
 
 const method = generateMethodFromPlaces(parsed, 8);
 
@@ -78,7 +78,7 @@ const white = "\x1b[37m";
 const reset = "\x1b[0m";
 
 const colourMap = method.map((line) =>
-  line.map((c) => (c === 1 ? red : c === 4 ? blue : white)),
+  line.map((c) => (c === 1 ? red : c === 2 ? blue : white)),
 );
 
 method.forEach((line, y) => {
