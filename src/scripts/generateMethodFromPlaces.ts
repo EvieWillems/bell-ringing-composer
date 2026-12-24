@@ -18,7 +18,9 @@ function generateMethodFromPlaces(placeData: PlaceDataArray): MethodArray {
   while (true) {
     const current = methodOut[methodOut.length - 1];
     const swaps: ("s" | "l" | "r" | "x")[] = current.map((x) =>
-      placeData[placeIndex].includes(current.indexOf(x) + 1) ? "x" : "s",
+      placeData[placeIndex % placeData.length].includes(current.indexOf(x) + 1)
+        ? "x"
+        : "s",
     );
     swaps.forEach((s, i, swaps) => {
       if (s !== "x") {
@@ -40,25 +42,28 @@ function generateMethodFromPlaces(placeData: PlaceDataArray): MethodArray {
           ? current[i + 1]
           : current[i],
     );
+    if (!methodOut.every((line) => !line.every((b, i) => b === next[i]))) {
+      methodOut.push(next);
+      return methodOut;
+    }
     methodOut.push(next);
+
     placeIndex++;
-    if (placeIndex === placeData.length - 1) {
+    if (methodOut.length >= 1000000) {
       return methodOut;
     }
   }
 }
 
 const parsed = parsePlaceData(placeDataRaw);
-// parsed.forEach((entry) => {
-//   entry.length === 0
-//     ? console.log("x")
-//     : entry.forEach((place) => console.log(place.toString()));
-// });
+
 const method = generateMethodFromPlaces(parsed);
+
 const blue = "\x1b[34m";
 const red = "\x1b[31m";
 const white = "\x1b[37m";
 const reset = "\x1b[0m";
+
 const colourMap = method.map((line) =>
   line.map((c) => (c === 1 ? red : c === 2 ? blue : white)),
 );
@@ -69,6 +74,13 @@ method.forEach((line, y) => {
       process.stdout.write(" "));
   });
   process.stdout.write("\n");
+  if ((y + 1) % parsed.length === 0) {
+    process.stdout.write("\n\n");
+  }
 });
 
 console.log("done");
+
+if (method.length >= 100000) {
+  console.log("exceeded limit");
+}
