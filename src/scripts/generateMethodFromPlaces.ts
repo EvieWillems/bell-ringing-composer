@@ -3,17 +3,30 @@ import { placeDataRaw } from "./placeInputRaw.js";
 type PlaceDataArray = number[][];
 type MethodArray = Number[][];
 
-function parsePlaceData(placeDataRaw: string): PlaceDataArray {
-  const placeDataParsed = placeDataRaw
+function parsePlaceData(placeDataRaw: string, lineEnd: string): PlaceDataArray {
+  const placeDataForward = placeDataRaw
     .split(" ")
     .map((entry) =>
       entry != "x" ? entry.split("").map((place) => parseInt(place)) : [],
     );
-  return placeDataParsed;
+  const placeDataBackward = placeDataForward.map((entry, i) =>
+    i + 1 !== placeDataForward.length
+      ? placeDataForward[placeDataForward.length - (i + 2)]
+      : lineEnd.split("").map((place) => parseInt(place)),
+  );
+  return [...placeDataForward, ...placeDataBackward];
 }
 
-function generateMethodFromPlaces(placeData: PlaceDataArray): MethodArray {
-  const methodOut = [[1, 2, 3, 4, 5, 6, 7, 8]];
+function generateMethodFromPlaces(
+  placeData: PlaceDataArray,
+  bells: number,
+): MethodArray {
+  const methodOut: number[][] = [[]];
+
+  for (let x = 1; x < bells + 1; x++) {
+    methodOut[0].push(x);
+  }
+
   let placeIndex = 0;
   while (true) {
     const current = methodOut[methodOut.length - 1];
@@ -55,9 +68,9 @@ function generateMethodFromPlaces(placeData: PlaceDataArray): MethodArray {
   }
 }
 
-const parsed = parsePlaceData(placeDataRaw);
+const parsed = parsePlaceData(placeDataRaw, "14");
 
-const method = generateMethodFromPlaces(parsed);
+const method = generateMethodFromPlaces(parsed, 8);
 
 const blue = "\x1b[34m";
 const red = "\x1b[31m";
@@ -65,7 +78,7 @@ const white = "\x1b[37m";
 const reset = "\x1b[0m";
 
 const colourMap = method.map((line) =>
-  line.map((c) => (c === 1 ? red : c === 2 ? blue : white)),
+  line.map((c) => (c === 1 ? red : c === 4 ? blue : white)),
 );
 
 method.forEach((line, y) => {
