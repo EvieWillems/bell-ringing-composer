@@ -1,19 +1,74 @@
 import { placeDataRaw } from "./placeInputRaw.js";
 
-function parsePlaceData(placeDataRaw: string): ("x" | number[])[] {
+type PlaceDataArray = number[][];
+type MethodArray = Number[][];
+
+function parsePlaceData(placeDataRaw: string): PlaceDataArray {
   const placeDataParsed = placeDataRaw
     .split(" ")
     .map((entry) =>
-      entry != "x" ? entry.split("").map((place) => parseInt(place)) : entry,
+      entry != "x" ? entry.split("").map((place) => parseInt(place)) : [],
     );
   return placeDataParsed;
 }
 
+function generateMethodFromPlaces(placeData: PlaceDataArray): MethodArray {
+  const methodOut = [[1, 2, 3, 4, 5, 6, 7, 8]];
+  let placeIndex = 0;
+  while (true) {
+    const current = methodOut[methodOut.length - 1];
+    const swaps: ("s" | "l" | "r" | "x")[] = current.map((x) =>
+      placeData[placeIndex].includes(current.indexOf(x) + 1) ? "x" : "s",
+    );
+    swaps.forEach((s, i, swaps) => {
+      if (s !== "x") {
+        if (i !== 0) {
+          if (swaps[i - 1] == "r") {
+            swaps[i] = "l";
+          } else {
+            swaps[i] = "r";
+          }
+        } else {
+          swaps[i] = "r";
+        }
+      }
+    });
+    const next = current.map((bell, i) =>
+      swaps[i] === "l"
+        ? current[i - 1]
+        : swaps[i] === "r"
+          ? current[i + 1]
+          : current[i],
+    );
+    methodOut.push(next);
+    placeIndex++;
+    if (placeIndex === placeData.length - 1) {
+      return methodOut;
+    }
+  }
+}
+
 const parsed = parsePlaceData(placeDataRaw);
-parsed.forEach((entry) => {
-  entry === "x"
-    ? console.log(entry)
-    : entry.forEach((place) => console.log(place.toString()));
+// parsed.forEach((entry) => {
+//   entry.length === 0
+//     ? console.log("x")
+//     : entry.forEach((place) => console.log(place.toString()));
+// });
+const method = generateMethodFromPlaces(parsed);
+const blue = "\x1b[34m";
+const red = "\x1b[31m";
+const white = "\x1b[37m";
+const reset = "\x1b[0m";
+const colourMap = method.map((line) =>
+  line.map((c) => (c === 1 ? red : c === 2 ? blue : white)),
+);
+
+method.forEach((line, y) => {
+  line.forEach((c, x) => {
+    (process.stdout.write(colourMap[y][x] + method[y][x] + reset),
+      process.stdout.write(" "));
+  });
+  process.stdout.write("\n");
 });
 
 console.log("done");
